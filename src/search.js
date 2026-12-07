@@ -6,5 +6,5 @@ res.sort(function(a,b){return b.n-a.n});sum.textContent=res.length+' of 118 docu
 function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 res.forEach(function(r){var d=r.d,low=d.x.toLowerCase(),i=low.indexOf(terms[0]),s=Math.max(0,i-90),snip=i<0?'':esc(d.x.slice(s,i+170).replace(/\s+/g,' '));
 terms.forEach(function(t){snip=snip.replace(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),function(m){return'<mark>'+m+'</mark>'})});
-var li=document.createElement('li');li.innerHTML='<a href="d/'+d.n+'.html">'+esc(d.t)+'</a><div class="meta">'+esc(d.o)+' · '+r.n+' matches</div>'+(snip?'<p>…'+snip+'…</p>':'');out.appendChild(li)})})
+var li=document.createElement('li');li.className='hit';li.innerHTML=(d.h?'<img class="th" src="'+d.h+'" alt="" width="60" loading="lazy">':'')+'<div><a href="d/'+d.n+'.html">'+esc(d.t)+'</a><div class="meta">'+esc(d.o)+' · '+r.n+' matches</div>'+(snip?'<p>…'+snip+'…</p>':'')+'</div>';out.appendChild(li)})})
 .catch(function(){sum.textContent='Search could not load. Browse all documents from the Documents page.'})})();

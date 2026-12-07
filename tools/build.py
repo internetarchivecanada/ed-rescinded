@@ -127,8 +127,10 @@ def page(title, body, depth=0, desc="", active="", extra_head=""):
 def row(d, depth=0):
     r = "../" * depth
     meta = [d["office_short"], d["when"], f'{d["pages"]} pages' if d["pages"] else d["type"].upper()]
+    img = (f'<img class="th" src="{r}{d["th"]}" alt="" width="60" loading="lazy">' if d["th"]
+           else f'<span class="th ph" aria-hidden="true">{d["type"].upper()}</span>')
     return (f'<li class="doc" data-office="{esc(slug(d["office_short"]))}" data-table="{d["table"]}">'
-            f'<span class="num">{d["n"]}</span><div><a href="{r}d/{d["n"]}.html">{esc(d["title"])}</a>'
+            f'<span class="num">{d["n"]}</span><a class="thl" href="{r}d/{d["n"]}.html" tabindex="-1" aria-hidden="true">{img}</a><div><a href="{r}d/{d["n"]}.html">{esc(d["title"])}</a>'
             f'<div class="meta">{" · ".join(esc(m) for m in meta if m)}</div></div></li>')
 
 
@@ -142,9 +144,20 @@ def build():
     shutil.copy(ROOT / "src/internet-archive.png", PUB / "assets/internet-archive.png")
     shutil.copy(ROOT / "src/search.js", PUB / "assets/search.js")
     shutil.copy(ROOT / "src/filter.js", PUB / "assets/filter.js")
+    (PUB / "th").mkdir()
     for d in docs:
         if d["file"]:
             shutil.copy(d["src"], PUB / d["file"])
+        d["th"] = None
+        if d["type"] == "pdf" and d["file"]:
+            import io, pymupdf
+            from PIL import Image
+            pg = pymupdf.open(d["src"])[0]
+            pix = pg.get_pixmap(matrix=pymupdf.Matrix(300 / pg.rect.width, 300 / pg.rect.width))
+            im = Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB")
+            im = im.crop((0, 0, im.width, min(im.height, int(im.width * 1.3)))).resize((240, int(min(im.height, im.width * 1.3) * 240 / im.width)))
+            im.save(PUB / "th" / f"{d['n']}.jpg", quality=72, optimize=True)
+            d["th"] = f"th/{d['n']}.jpg"
 
     offices = {}
     for d in docs:
@@ -192,6 +205,7 @@ def build():
             '<p class="small">No text could be extracted from this copy.</p>')
         b = f"""<p class="crumb"><a href="../index.html">Documents</a> › {d["n"]} of 118</p>
 <h1>{esc(d["title"])}</h1>
+{('<img class="big" src="../' + d["th"] + '" alt="First page of ' + esc(d["title"]) + '" width="240">') if d["th"] else ""}
 <dl class="facts"><dt>Office</dt><dd><a href="../o/{slug(d["office_short"])}.html">{esc(d["office"])}</a></dd>
 <dt>Date</dt><dd>{esc(d["when"] or "not given")}</dd>
 <dt>Group</dt><dd>{TABLES[d["table"]]} (Table {d["table"]}, footnote {d["fn"]})</dd>
@@ -238,7 +252,7 @@ def build():
     # ---- data, sitemap
     pub = [{k: v for k, v in d.items() if k not in ("src", "text")} for d in docs]
     (PUB / "data/docs.json").write_text(json.dumps(pub, indent=1))
-    (PUB / "data/search.json").write_text(json.dumps([{"n": d["n"], "t": d["title"], "o": d["office_short"], "x": d["text"]} for d in docs], separators=(",", ":")))
+    (PUB / "data/search.json").write_text(json.dumps([{"n": d["n"], "t": d["title"], "o": d["office_short"], "h": d["th"] or "", "x": d["text"]} for d in docs], separators=(",", ":")))
     with open(PUB / "data/ed-118-rescinded-guidance.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["doc", "group", "office", "title", "date", "original_address", "wayback_capture", "wayback_url", "pages", "words"])
