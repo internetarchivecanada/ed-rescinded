@@ -159,7 +159,7 @@ def build():
     opts = "".join(f'<option value="{slug(short_office(o))}">{esc(short_office(o))} ({len(v)})</option>'
                    for o, v in sorted(offices.items(), key=lambda kv: -len(kv[1])))
     body = f"""<section class="hero"><h1>118 guidance documents the Department of Education rescinded</h1>
-<p class="lead">On December 3, 2026 the U.S. Department of Education announced it had rescinded 118 guidance documents. Each one is listed with its original address and, where the Wayback Machine's copy could be read, held here with its text searchable. {held} of 118 are held; {118-held} could not be read from the Wayback Machine on {NOW.strftime("%-d %B %Y")} (see About).</p>
+<p class="lead">On December 3, 2026 the U.S. Department of Education announced it had rescinded 118 guidance documents. Each one is listed with its original address and, where the Wayback Machine's copy could be read, held here with its text searchable. {"All 118 are held." if not gone else str(held) + " of 118 are held; " + str(len(gone)) + " could not be read from the Wayback Machine on " + NOW.strftime("%-d %B %Y") + " (see About)."}</p>
 <ul class="stats"><li><b>118</b> documents</li><li><b>{tot_pages:,}</b> pages in the PDFs</li><li><b>{len(offices)}</b> offices</li><li><b>{t1}</b> rescinded earlier, <b>{118-t1}</b> in the notice</li></ul></section>
 <form class="find" action="search.html" role="search"><label for="q">Search the full text of all 118</label>
 <div><input id="q" name="q" type="search" autocomplete="off" placeholder="for example: Title IX, attendance, English learners"><button>Search</button></div></form>
@@ -222,7 +222,7 @@ def build():
 <li>Each document's text, pulled from the saved copy where it has any, and searchable from <a href="search.html">Search</a>. Scanned pages with no text layer are not searchable.</li>
 <li>The notice's own citation, office and group for each, and a link to the copy in the Wayback Machine.</li></ul>
 <h2>Where the copies come from</h2>
-<p>Every copy was saved in the Wayback Machine on December 3, 2026 (110 of them that day, with Save Page Now; the rest were already held), except as noted above. The Department's website refuses automated requests, and some of its older pages now refuse everyone, so these copies may be the only way to read some of them. The documents' text is the Department's; this site adds only the lists and the search.</p>
+<p>Every copy was saved in the Wayback Machine on December 3, 2026 (110 of them that day, with Save Page Now; the rest were already held). Three (documents 42, 105 and 117) replayed that day, then could not be found on December 7, 2026, so they were saved again that day. The Department's website refuses automated requests, and some of its older pages now refuse everyone, so these copies may be the only way to read some of them. The documents' text is the Department's; this site adds only the lists and the search.</p>
 <h2>What this site does not do</h2><ul>
 <li>It does not say why a document was rescinded or what replaced it.</li>
 <li>It does not cover the Department's separate public archive of rescinded guidance, which the Department says it will keep updating. A copy of that page and of the press release are in the Wayback Machine: <a href="{PRESS_WB}">press release</a>, <a href="{ARCHIVE_PAGE_WB}">archive page</a>, <a href="{NOTICE_WB}">notice in the Federal Register</a>.</li>
