@@ -129,7 +129,7 @@ def note_html():
 def page(title, body, depth=0, desc="", active="", extra_head=""):
     r = "../" * depth
     NOTE = note_html()
-    nav = [("index.html", "Documents"), ("offices.html", "Offices"), ("search.html", "Search"), ("about.html", "About")]
+    nav = [("index.html", "Documents"), ("offices.html", "Offices"), ("search.html", "Search"), ("wayback.html", "Wayback links"), ("about.html", "About")]
     links = "".join(
         f'<a href="{r}{h}"{" aria-current=page" if active == h else ""}>{t}</a>' for h, t in nav)
     return f"""<!doctype html>
@@ -154,7 +154,7 @@ def row(d, depth=0):
            else f'<span class="th ph" aria-hidden="true">{d["type"].upper()}</span>')
     return (f'<li class="doc" data-office="{esc(slug(d["office_short"]))}" data-table="{d["table"]}">'
             f'<span class="num">{d["n"]}</span><a class="thl" href="{r}d/{d["n"]}.html" tabindex="-1" aria-hidden="true">{img}</a><div><a href="{r}d/{d["n"]}.html">{esc(d["title"])}</a>'
-            f'<div class="meta">{" · ".join(esc(m) for m in meta if m)}</div></div></li>')
+            f'<div class="meta">{" · ".join(esc(m) for m in meta if m)} · <a href="{esc(d["wayback"])}">Wayback Machine copy</a></div></div></li>')
 
 
 def build():
@@ -233,7 +233,8 @@ def build():
 <dt>Date</dt><dd>{esc(d["when"] or "not given")}</dd>
 <dt>Group</dt><dd>{TABLES[d["table"]]} (Table {d["table"]}, footnote {d["fn"]})</dd>
 <dt>Saved in the Wayback Machine</dt><dd>{tsfmt(d["ts"])}</dd>
-<dt>Original address</dt><dd class="addr">{esc(d["url"])}</dd></dl>
+<dt>Original address</dt><dd class="addr">{esc(d["url"])}</dd>
+<dt>Wayback Machine address</dt><dd class="addr"><a href="{esc(d["wayback"])}">{esc(d["wayback"])}</a></dd></dl>
 <p class="actions">{mine} <a class="btn alt" href="{esc(d["wayback"])}">View in the Wayback Machine</a></p>
 {"" if d["have"] else '<p class="notice"><strong>No copy is held here.</strong> This document replayed from the Wayback Machine on December 3, 2026, but on ' + NOW.strftime("%-d %B %Y") + ' the Wayback Machine returned &ldquo;not found&rdquo; for it and showed no captures of the address, so the link below may not open.</p>'}
 <h2>Citation in the notice</h2><p>{esc(d["cite"])}</p>{('<ul>'+extra+'</ul>') if extra else ''}
@@ -248,6 +249,14 @@ def build():
 <p id="sum" role="status" aria-live="polite"></p><ol class="hits" id="hits"></ol>
 <noscript><p>Search needs JavaScript. You can <a href="index.html">browse all 118 documents</a> without it.</p></noscript>
 <script src="assets/search.js"></script>""", active="search.html"))
+
+    # ---- Wayback links page
+    rows_w = "".join(f'<tr><th scope="row">{d["n"]}</th><td>{esc(d["title"])}</td><td>{tsfmt(d["ts"])}</td>'
+                     f'<td class="addr"><a href="{esc(d["wayback"])}">{esc(d["wayback"])}</a>'
+                     + "".join(f'<br><a href="{esc(e["wayback"])}">{esc(e["wayback"])}</a>' for e in d["extra"]) + '</td></tr>' for d in docs)
+    (PUB / "wayback.html").write_text(page("Wayback Machine links - " + TITLE, f"""<h1>Wayback Machine links</h1>
+<p>The Wayback Machine address of each of the 118 documents, as saved. Each link opens that capture. The same list is in the spreadsheet: <a href="data/ed-118-rescinded-guidance.csv">ed-118-rescinded-guidance.csv</a> (column <code>wayback_url</code>) and the <a href="data/docs.json">JSON</a>. To see every capture of an address, replace the number in the link with an asterisk, or search the address at <a href="https://web.archive.org/">web.archive.org</a>.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Wayback Machine links"><table class="wbl"><thead><tr><th scope="col">No.</th><th scope="col">Document</th><th scope="col">Saved</th><th scope="col">Wayback Machine address</th></tr></thead><tbody>{rows_w}</tbody></table></div>""", active="wayback.html"))
 
     # ---- about
     ab = f"""<h1>About</h1>
@@ -264,7 +273,7 @@ def build():
 <li>It does not say why a document was rescinded or what replaced it.</li>
 <li>It does not cover the Department's separate public archive of rescinded guidance, which the Department says it will keep updating. A copy of that page and of the press release are in the Wayback Machine: <a href="{PRESS_WB}">press release</a>, <a href="{ARCHIVE_PAGE_WB}">archive page</a>, <a href="{NOTICE_WB}">notice in the Federal Register</a>.</li>
 <li>Dates come from the notice's citations; some give only a year.</li></ul>
-<h2>Data</h2><p>The list as a spreadsheet: <a href="data/ed-118-rescinded-guidance.csv">ed-118-rescinded-guidance.csv</a>, and as <a href="data/docs.json">JSON</a>.</p>
+<h2>Data</h2><p>Every document\'s Wayback Machine address is on the <a href="wayback.html">Wayback links</a> page. The list as a spreadsheet: <a href="data/ed-118-rescinded-guidance.csv">ed-118-rescinded-guidance.csv</a>, and as <a href="data/docs.json">JSON</a>.</p>
 <h2>Made by Claude</h2>
 <p>This site was made by Claude, an AI model made by Anthropic, working in Claude Code at the direction of Mark Graham (Internet Archive). Mark Graham decided what it should be and what it should cover; Claude did the research and wrote the code.</p>
 <h2>Web archives</h2><p>Web archives are welcome to capture this site. If your crawler has trouble capturing it, contact info@archive.org.</p>
@@ -281,7 +290,7 @@ def build():
         w.writerow(["doc", "group", "office", "title", "date", "original_address", "wayback_capture", "wayback_url", "pages", "words"])
         for d in docs:
             w.writerow([d["n"], d["table"], d["office"], d["title"], d["when"], d["url"], d["ts"], d["wayback"], d["pages"] or "", d["words"]])
-    urls = ["", "index.html", "offices.html", "search.html", "about.html"] + [f"o/{slug(short_office(o))}.html" for o in offices] + [f"d/{d['n']}.html" for d in docs]
+    urls = ["", "index.html", "offices.html", "search.html", "wayback.html", "about.html"] + [f"o/{slug(short_office(o))}.html" for o in offices] + [f"d/{d['n']}.html" for d in docs]
     (PUB / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                                       "".join(f"<url><loc>{BASE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     (PUB / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n")
