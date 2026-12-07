@@ -32,3 +32,7 @@ h1{font-size:2rem;line-height:1.2;margin:1.2rem 0 .6rem}h2{font-size:1.25rem;mar
 .th.ph{display:flex;align-items:center;justify-content:center;font:600 12px system-ui,sans-serif;color:var(--muted);background:var(--card)}
 .hits li.hit{display:flex;gap:14px}.big{float:right;margin:0 0 12px 18px;border:1px solid var(--line);max-width:40%;height:auto}
 @media (max-width:560px){.big{float:none;display:block;margin:0 0 12px}}
+.facts dd,.doc>div,.hits li>div,h1,.crumb{min-width:0;overflow-wrap:anywhere}select,input{max-width:100%}.filters label{max-width:100%}.find div{max-width:100%}
+.top .wrap,.stats{min-width:0}.actions .btn{max-width:100%}
+p,li,dd,pre{overflow-wrap:anywhere}
+.top nav a{padding:5px 2px}

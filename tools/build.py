@@ -47,13 +47,21 @@ def extract(path):
         x = zipfile.ZipFile(path).read("word/document.xml").decode("utf8", "ignore")
         x = re.sub(r"</w:p>", "\n", x)
         return html.unescape(re.sub(r"<[^>]+>", "", x)), None
-    t = path.read_text("utf8", "ignore")
+    raw = path.read_bytes()
+    if raw[:2] == b"\x1f\x8b":  # the Wayback Machine replays some saved pages still gzip-compressed
+        import gzip
+        raw = gzip.decompress(raw)
+    t = raw.decode("utf8", "ignore")
     t = re.sub(r"<(script|style)[\s\S]*?</\1>", "", t)
     t = re.sub(r"</(p|div|li|h\d|tr)>", "\n", t)
     return html.unescape(re.sub(r"<[^>]+>", "", t)), None
 
 
+BAD = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ufdd0-\ufdef\ufffe\uffff\ud800-\udfff]")
+
+
 def clean(t):
+    t = BAD.sub("", t)
     t = re.sub(r"[ \t]+", " ", t)
     return re.sub(r"\n\s*\n+", "\n\n", t).strip()
 
@@ -73,6 +81,11 @@ def load():
     for n in sorted(notice):
         d = notice[n]
         rs = [r for r in rows if int(r["doc"]) == n]
+        for r in rs:  # the build writes these into href attributes: only Wayback Machine copies of ed.gov or other http(s) addresses
+            if not r["wayback_url"].startswith("https://web.archive.org/web/"):
+                raise ValueError(f"unexpected Wayback address for document {n}")
+            if not r["url"].startswith(("https://", "http://")):
+                raise ValueError(f"unexpected address for document {n}")
         main = rs[0]
         ts = main["capture_timestamp"]
         ext = {"application/pdf": "pdf", "text/html": "html"}.get(main["content_type"], "docx")
@@ -86,7 +99,7 @@ def load():
             "title": d["title"].rstrip("."), "cite": d["cite"], "when": when(d["cite"]), "fn": d["fn"],
             "url": main["url"], "ts": ts, "wayback": main["wayback_url"], "type": ext,
             "bytes": int(main["bytes"] or 0), "pages": pages, "words": len(text.split()),
-            "file": f"files/{n:03d}.{ext}" if f.exists() else None, "src": f, "text": text,
+            "file": f"files/{n:03d}.{ext}" if f.exists() and ext != "html" else None, "have": f.exists(), "src": f, "text": text,
             "extra": [{"url": r["url"], "wayback": r["wayback_url"], "type": r["content_type"]} for r in rs[1:]],
         })
     return docs
@@ -120,7 +133,7 @@ def page(title, body, depth=0, desc="", active="", extra_head=""):
 <footer class="foot"><div class="wrap">
 <p>This site was made by Claude, an AI model made by Anthropic, working in Claude Code at the direction of Mark Graham (Internet Archive). Mark Graham decided what it should be and what it should cover; Claude did the research and wrote the code.</p>
 <p>A Wayback Machine Labs experiment, Internet Archive.</p>
-<p>Feedback? <a href="mailto:info@archive.org?subject=Rescinded%20Education%20Guidance">Email us</a> · Last updated {UPDATED}</p>
+<p>Feedback? <a href="mailto:info@archive.org?subject=Rescinded%20Education%20Guidance">Email us</a> · Last updated <time datetime="{NOW.isoformat(timespec='minutes')}">{UPDATED}</time></p>
 </div></footer></body></html>"""
 
 
@@ -164,8 +177,8 @@ def build():
         offices.setdefault(d["office"], []).append(d)
     tot_pages = sum(d["pages"] or 0 for d in docs)
     t1 = sum(1 for d in docs if d["table"] == 1)
-    held = sum(1 for d in docs if d["file"])
-    gone = [d["n"] for d in docs if not d["file"]]
+    held = sum(1 for d in docs if d["have"])
+    gone = [d["n"] for d in docs if not d["have"]]
     missing_note = ("The other " + str(len(gone)) + " (documents " + ", ".join(map(str, gone)) + ") replayed from the Wayback Machine on December 3, 2026, but on " + NOW.strftime("%-d %B %Y") + " the Wayback Machine answered \"not found\" for those copies and listed no captures of the addresses, so they are listed here without a copy or text.") if gone else ""
 
     # ---- front page
@@ -212,7 +225,7 @@ def build():
 <dt>Saved in the Wayback Machine</dt><dd>{tsfmt(d["ts"])}</dd>
 <dt>Original address</dt><dd class="addr">{esc(d["url"])}</dd></dl>
 <p class="actions">{mine} <a class="btn alt" href="{esc(d["wayback"])}">View in the Wayback Machine</a></p>
-{"" if d["file"] else '<p class="notice"><strong>No copy is held here.</strong> This document replayed from the Wayback Machine on December 3, 2026, but on ' + NOW.strftime("%-d %B %Y") + ' the Wayback Machine returned &ldquo;not found&rdquo; for it and showed no captures of the address, so the link below may not open.</p>'}
+{"" if d["have"] else '<p class="notice"><strong>No copy is held here.</strong> This document replayed from the Wayback Machine on December 3, 2026, but on ' + NOW.strftime("%-d %B %Y") + ' the Wayback Machine returned &ldquo;not found&rdquo; for it and showed no captures of the address, so the link below may not open.</p>'}
 <h2>Citation in the notice</h2><p>{esc(d["cite"])}</p>{('<ul>'+extra+'</ul>') if extra else ''}
 {text_html}
 <nav class="pn" aria-label="Documents">{prev_l}{next_l}</nav>"""
