@@ -20,7 +20,7 @@ PRESS_WB = "https://web.archive.org/web/20261203214010/" + PRESS
 ARCHIVE_PAGE_WB = "https://web.archive.org/web/20261203214010/https://www.ed.gov/laws-and-policy/archive-of-rescinded-guidance"
 NOTICE_WB = "https://web.archive.org/web/2026/" + NOTICE
 TABLES = {1: "Rescinded before the notice (since January 20, 2025)", 2: "Rescinded in the notice"}
-A11Y_CHECKED = None  # set to a date string after the explorer checks pass
+A11Y_CHECKED = "2026-12-07"  # date the explorer checks last passed; None removes the note
 
 
 def esc(s):
@@ -117,8 +117,18 @@ NOW = dt.datetime.now(ZoneInfo("America/Los_Angeles"))
 UPDATED = NOW.strftime("%-d %B %Y, %-I:%M %p %Z")
 
 
+def note_html():
+    if not A11Y_CHECKED:
+        return ""
+    d = dt.date.fromisoformat(A11Y_CHECKED)
+    return ('<!-- explorer-checks:note -->\n<p class="explorer-checks-note" style="font-size:clamp(0.8333rem, 0.875em, 1rem);margin:1em 0 0">\n'
+            '  Meets WCAG 2.2 Level AA accessibility (and WCAG 2.1 AA and 2.0 AA), checked\n'
+            f'  <time datetime="{d.isoformat()}">{d.strftime("%B %-d, %Y")}</time> by automated tests and manual review.\n</p>\n<!-- /explorer-checks:note -->\n')
+
+
 def page(title, body, depth=0, desc="", active="", extra_head=""):
     r = "../" * depth
+    NOTE = note_html()
     nav = [("index.html", "Documents"), ("offices.html", "Offices"), ("search.html", "Search"), ("about.html", "About")]
     links = "".join(
         f'<a href="{r}{h}"{" aria-current=page" if active == h else ""}>{t}</a>' for h, t in nav)
@@ -134,7 +144,7 @@ def page(title, body, depth=0, desc="", active="", extra_head=""):
 <p>This site was made by Claude, an AI model made by Anthropic, working in Claude Code at the direction of Mark Graham (Internet Archive). Mark Graham decided what it should be and what it should cover; Claude did the research and wrote the code.</p>
 <p>A Wayback Machine Labs experiment, Internet Archive.</p>
 <p>Feedback? <a href="mailto:info@archive.org?subject=Rescinded%20Education%20Guidance">Email us</a> · Last updated <time datetime="{NOW.isoformat(timespec='minutes')}">{UPDATED}</time></p>
-</div></footer></body></html>"""
+{NOTE}</div></footer></body></html>"""
 
 
 def row(d, depth=0):
@@ -258,7 +268,7 @@ def build():
 <h2>Made by Claude</h2>
 <p>This site was made by Claude, an AI model made by Anthropic, working in Claude Code at the direction of Mark Graham (Internet Archive). Mark Graham decided what it should be and what it should cover; Claude did the research and wrote the code.</p>
 <h2>Web archives</h2><p>Web archives are welcome to capture this site. If your crawler has trouble capturing it, contact info@archive.org.</p>
-""" + (f'<h2>Accessibility</h2><p>Checked against WCAG 2.2 AA on {A11Y_CHECKED}.</p>' if A11Y_CHECKED else "") + \
+""" + \
         '<p><a href="mailto:info@archive.org?subject=Rescinded%20Education%20Guidance">Feedback? Email us</a></p>'
     (PUB / "about.html").write_text(page("About - " + TITLE, ab, active="about.html"))
 

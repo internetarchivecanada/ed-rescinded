@@ -1,11 +1,13 @@
 # Security and accessibility checks
 
-**Status: passing.** All three checks passed on 2026-12-07 at commit `37c6e3a28c`. Nothing is open. Advisory items below are optional.
+**Status: passing.** All three checks passed on 2026-12-07 at commit `1df99c0c0f`. Nothing is open. Advisory items below are optional.
+
+> The checkout had uncommitted changes when this ran, so it describes a working tree, not a commit.
 
 | | |
 |---|---|
 | Explorer | https://github.com/internetarchivecanada/ed-rescinded |
-| Commit | `37c6e3a28c` on `explorer-checks` |
+| Commit | `1df99c0c0f` on `a11y-note` |
 | Date | 2026-12-07 |
 | Pages checked | `public/`, `public/d/20.html`, `public/d/42.html`, `public/d/7.html`, `public/search.html?q=attendance`, `public/offices.html`, `public/o/ocr.html`, `public/about.html` |
 | Served from | repository root, served locally |
@@ -26,7 +28,7 @@
 
 ## Standards met
 
-Checked December 7, 2026 at commit `37c6e3a28c`, on the pages listed above:
+Checked December 7, 2026 at commit `1df99c0c0f`, on the pages listed above:
 
 - **WCAG 2.2 Level AA**: every Level A and AA success criterion, by automated tests and a manual review of each criterion (checklists under each check below).
 - **WCAG 2.1 Level AA** and **WCAG 2.0 Level AA**, which WCAG 2.2 includes. 4.1.1 Parsing, dropped from 2.2 but still in 2.0 and 2.1, is covered by the code validity check (no HTML parse errors, no duplicate ids).
@@ -154,7 +156,7 @@ Optional. These items never block a pass.
 | Id | Check | Item | Where | Reference | Suggestion |
 |---|---|---|---|---|---|
 | `V-69e6b3` | validity | Multiple imports on one line | `tools/build.py:9` |  | Split imports |
-| `V-8a0502` | validity | Multiple imports on one line | `tools/build.py:166` |  | Split imports |
+| `V-8a0502` | validity | Multiple imports on one line | `tools/build.py:176` |  | Split imports |
 | `V-fab08c` | validity | Multiple imports on one line | `tools/fetch.py:3` |  | Split imports |
 | `V-b28793` | validity | `os` imported but unused | `tools/fetch.py:3` |  | Remove unused import: `os` |
 | `V-8d1ad1` | validity | Multiple statements on one line (colon) | `tools/fetch.py:12` |  | See https://docs.astral.sh/ruff/rules/ for this rule. |
@@ -169,4 +171,4 @@ Optional. These items never block a pass.
 | `V-d79f33` | validity | Multiple statements on one line (semicolon) | `tools/make_cover.py:29` |  | See https://docs.astral.sh/ruff/rules/ for this rule. |
 | `S-fc8873` | security | No content-security-policy header | `https://wayback-labs.sf.archive.org/ed-rescinded/` | A02:2025 · ASVS V3 | Set it; it limits the damage of any XSS that gets through; a <meta http-equiv> CSP works on static hosts. |
 
-<!-- explorer-checks:state {"passing": true, "date": "2026-12-07", "commit": "37c6e3a28ce297892f186d6791d5b9204f9b68fb", "open": [], "titles": {}} -->
+<!-- explorer-checks:state {"passing": true, "date": "2026-12-07", "commit": "1df99c0c0faadaa550898b2d6fa0ac9ecf00fa44", "open": [], "titles": {}} -->
