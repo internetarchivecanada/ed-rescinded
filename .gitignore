@@ -1,3 +1,5 @@
 data/files/
 public/
 __pycache__/
+caddy
+logs/
