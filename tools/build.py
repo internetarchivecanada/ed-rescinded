@@ -154,7 +154,7 @@ def row(d, depth=0):
            else f'<span class="th ph" aria-hidden="true">{d["type"].upper()}</span>')
     return (f'<li class="doc" data-office="{esc(slug(d["office_short"]))}" data-table="{d["table"]}">'
             f'<span class="num">{d["n"]}</span><a class="thl" href="{r}d/{d["n"]}.html" tabindex="-1" aria-hidden="true">{img}</a><div><a href="{r}d/{d["n"]}.html">{esc(d["title"])}</a>'
-            f'<div class="meta">{" · ".join(esc(m) for m in meta if m)} · {('<a href="' + r + 'd/' + str(d["n"]) + '.html#preview">Preview</a> · ') if d["th"] else ''}<a href="{esc(d["wayback"])}">Wayback Machine copy</a></div></div></li>')
+            f'<div class="meta">{" · ".join(esc(m) for m in meta if m)} · {('<a href="' + r + 'd/' + str(d["n"]) + '.html">Preview</a> · ') if d["th"] else ''}<a href="{esc(d["wayback"])}">Wayback Machine copy</a></div></div></li>')
 
 
 def build():
@@ -239,7 +239,7 @@ def build():
         preview = ""
         if d["th"]:
             n, pg = d["n"], d["pages"]
-            preview = (f'<h2 id="preview">Preview</h2><div class="pv" data-n="{n}" data-pages="{pg}" data-title="{esc(d["title"])}">'
+            preview = (f'<h2>Preview</h2><div class="pv" data-n="{n}" data-pages="{pg}" data-title="{esc(d["title"])}">'
                        f'<div class="pvbar"><button type="button" class="pvprev" aria-label="Previous page">‹ Previous</button>'
                        f'<span class="pvcount" role="status" aria-live="polite">Page 1 of {pg}</span>'
                        f'<button type="button" class="pvnext" aria-label="Next page">Next ›</button></div>'
