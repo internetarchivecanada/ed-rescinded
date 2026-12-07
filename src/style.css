@@ -37,3 +37,4 @@ h1{font-size:2rem;line-height:1.2;margin:1.2rem 0 .6rem}h2{font-size:1.25rem;mar
 p,li,dd,pre{overflow-wrap:anywhere}
 .top nav a{padding:5px 2px}
 .tablewrap{overflow-x:auto}.wbl{border-collapse:collapse;width:100%;font-size:14px}.wbl th,.wbl td{border-top:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.wbl td.addr{overflow-wrap:anywhere;min-width:260px}.wbl td:nth-child(3){white-space:nowrap}
+.pv{border:1px solid var(--line);border-radius:4px;padding:10px;max-width:960px}.pvbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.pvbar button{padding:8px 14px;border-radius:4px;font:600 15px system-ui,sans-serif}.pvbar button:disabled{opacity:.5;cursor:default}.pvimg{display:block;width:100%;height:auto;background:#fff}

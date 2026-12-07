@@ -154,19 +154,20 @@ def row(d, depth=0):
            else f'<span class="th ph" aria-hidden="true">{d["type"].upper()}</span>')
     return (f'<li class="doc" data-office="{esc(slug(d["office_short"]))}" data-table="{d["table"]}">'
             f'<span class="num">{d["n"]}</span><a class="thl" href="{r}d/{d["n"]}.html" tabindex="-1" aria-hidden="true">{img}</a><div><a href="{r}d/{d["n"]}.html">{esc(d["title"])}</a>'
-            f'<div class="meta">{" · ".join(esc(m) for m in meta if m)} · <a href="{esc(d["wayback"])}">Wayback Machine copy</a></div></div></li>')
+            f'<div class="meta">{" · ".join(esc(m) for m in meta if m)} · {('<a href="' + r + 'd/' + str(d["n"]) + '.html#preview">Preview</a> · ') if d["th"] else ''}<a href="{esc(d["wayback"])}">Wayback Machine copy</a></div></div></li>')
 
 
 def build():
     docs = load()
     if PUB.exists():
         shutil.rmtree(PUB)
-    for sub in ("d", "o", "assets", "data", "files"):
+    for sub in ("d", "o", "assets", "data", "files", "pv"):
         (PUB / sub).mkdir(parents=True)
     shutil.copy(ROOT / "src/style.css", PUB / "assets/style.css")
     shutil.copy(ROOT / "src/internet-archive.png", PUB / "assets/internet-archive.png")
     shutil.copy(ROOT / "src/search.js", PUB / "assets/search.js")
     shutil.copy(ROOT / "src/filter.js", PUB / "assets/filter.js")
+    shutil.copy(ROOT / "src/preview.js", PUB / "assets/preview.js")
     (PUB / "th").mkdir()
     for d in docs:
         if d["file"]:
@@ -181,6 +182,15 @@ def build():
             im = im.crop((0, 0, im.width, min(im.height, int(im.width * 1.3)))).resize((240, int(min(im.height, im.width * 1.3) * 240 / im.width)))
             im.save(PUB / "th" / f"{d['n']}.jpg", quality=72, optimize=True)
             d["th"] = f"th/{d['n']}.jpg"
+            # page images for the in-page preview, cached in data/pv so rebuilds are fast
+            cdir = DATA / "pv" / str(d["n"]); cdir.mkdir(parents=True, exist_ok=True)
+            doc = pymupdf.open(d["src"])
+            for i, pg in enumerate(doc, 1):
+                out = cdir / f"{i}.jpg"
+                if not out.exists():
+                    pix = pg.get_pixmap(matrix=pymupdf.Matrix(900 / pg.rect.width, 900 / pg.rect.width))
+                    Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB").save(out, quality=62, optimize=True)
+            shutil.copytree(cdir, PUB / "pv" / str(d["n"]))
 
     offices = {}
     for d in docs:
@@ -226,6 +236,17 @@ def build():
                      (" The first part is shown; open the document for the rest." if more else "") +
                      f'</p><pre class="text" tabindex="0">{esc(excerpt)}{more}</pre>') if excerpt else (
             '<p class="small">No text could be extracted from this copy.</p>')
+        preview = ""
+        if d["th"]:
+            n, pg = d["n"], d["pages"]
+            preview = (f'<h2 id="preview">Preview</h2><div class="pv" data-n="{n}" data-pages="{pg}" data-title="{esc(d["title"])}">'
+                       f'<div class="pvbar"><button type="button" class="pvprev" aria-label="Previous page">‹ Previous</button>'
+                       f'<span class="pvcount" role="status" aria-live="polite">Page 1 of {pg}</span>'
+                       f'<button type="button" class="pvnext" aria-label="Next page">Next ›</button></div>'
+                       f'<img class="pvimg" src="../pv/{n}/1.jpg" alt="Page 1 of {pg}: {esc(d["title"])}" width="900"></div>'
+                       f'<noscript><p>The preview needs JavaScript. <a href="../{d["file"]}">Open the PDF</a> instead.</p></noscript>'
+                       f'<p class="small">Page images are served from this site, so they open quickly. They are pictures of the saved PDF; the text below is searchable.</p>'
+                       f'<script src="../assets/preview.js"></script>')
         b = f"""<p class="crumb"><a href="../index.html">Documents</a> › {d["n"]} of 118</p>
 <h1>{esc(d["title"])}</h1>
 {('<img class="big" src="../' + d["th"] + '" alt="First page of ' + esc(d["title"]) + '" width="240">') if d["th"] else ""}
@@ -236,6 +257,7 @@ def build():
 <dt>Original address</dt><dd class="addr">{esc(d["url"])}</dd>
 <dt>Wayback Machine address</dt><dd class="addr"><a href="{esc(d["wayback"])}">{esc(d["wayback"])}</a></dd></dl>
 <p class="actions">{mine} <a class="btn alt" href="{esc(d["wayback"])}">View in the Wayback Machine</a></p>
+{preview}
 {"" if d["have"] else '<p class="notice"><strong>No copy is held here.</strong> This document replayed from the Wayback Machine on December 3, 2026, but on ' + NOW.strftime("%-d %B %Y") + ' the Wayback Machine returned &ldquo;not found&rdquo; for it and showed no captures of the address, so the link below may not open.</p>'}
 <h2>Citation in the notice</h2><p>{esc(d["cite"])}</p>{('<ul>'+extra+'</ul>') if extra else ''}
 {text_html}
