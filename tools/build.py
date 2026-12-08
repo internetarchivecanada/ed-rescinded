@@ -300,6 +300,9 @@ def build():
 <p>This site was made by Claude, an AI model made by Anthropic, working in Claude Code at the direction of Mark Graham (Internet Archive). Mark Graham decided what it should be and what it should cover; Claude did the research and wrote the code.</p>
 <h2>Web archives</h2><p>Web archives are welcome to capture this site. If your crawler has trouble capturing it, contact info@archive.org.</p>
 """ + \
+<h2>Built on web archives</h2>
+<p>This site was built from web archives available through the Wayback Machine. Much of the archived material from U.S. government websites was collected as part of the <a href="https://eotarchive.org/">End of Term Web Archive</a>, a collaboration that has preserved federal government websites at the end of presidential administrations. The project&rsquo;s current partners are Archive Team, the Common Crawl Foundation, the Environmental Data &amp; Governance Initiative (EDGI), infoDOCKET / Gary Price, the Internet Archive, the Library Innovation Lab at Harvard Law School, Stanford University Libraries, the University of North Texas Libraries and Webrecorder. Earlier partners were the California Digital Library, George Washington University Libraries, the Library of Congress, the U.S. Government Publishing Office and the U.S. National Archives and Records Administration. Learn more at <a href="https://eotarchive.org/">eotarchive.org</a>.</p>
+
         '<p><a href="mailto:info@archive.org?subject=Rescinded%20Education%20Guidance">Feedback? Email us</a></p>'
     (PUB / "about.html").write_text(page("About - " + TITLE, ab, active="about.html"))
 
